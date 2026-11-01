@@ -243,7 +243,7 @@ class Dicio(BaseCachedSession):
         super().__init__(bot=bot, useragent=useragent)
 
     def get_expiry_times(self) -> dict:
-        return {self.bot.config.ApisConfig.dicio_url / "*": timedelta(hours=12)}
+        return {(self.bot.config.ApisConfig.dicio_url / "*").human_repr(): timedelta(hours=12)}
 
 
 class Clips(BaseCachedSession):
@@ -253,7 +253,7 @@ class Clips(BaseCachedSession):
 
     def get_expiry_times(self) -> dict:
         return {
-            self.bot.config.ApisConfig.clips_url / "*": timedelta(seconds=15),
+            (self.bot.config.ApisConfig.clips_url / "*").human_repr(): timedelta(seconds=15),
             self.feridinha_url: timedelta(hours=12),
         }
 
@@ -264,7 +264,7 @@ class RandomLine(BaseCachedSession):
         super().__init__(bot=bot, useragent=useragent)
 
     def get_expiry_times(self) -> dict:
-        return {self.bot.config.ApisConfig.best_logs / "*": timedelta(microseconds=250)}
+        return {(self.bot.config.ApisConfig.best_logs / "*").human_repr(): timedelta(microseconds=250)}
 
 
 class Nicks(BaseCachedSession):
@@ -273,7 +273,7 @@ class Nicks(BaseCachedSession):
         super().__init__(bot=bot, useragent=useragent)
 
     def get_expiry_times(self) -> dict:
-        return {self.bot.config.ApisConfig.best_logs / "*": timedelta(microseconds=250)}
+        return {(self.bot.config.ApisConfig.best_logs / "*").human_repr(): timedelta(microseconds=250)}
 
 
 class Shorten(BaseCachedSession):
@@ -282,7 +282,7 @@ class Shorten(BaseCachedSession):
         super().__init__(bot=bot, useragent=useragent)
 
     def get_expiry_times(self) -> dict:
-        return {self.bot.config.ApisConfig.best_logs / "*": timedelta(microseconds=250)}
+        return {(self.bot.config.ApisConfig.best_logs / "*").human_repr(): timedelta(microseconds=250)}
 
 
 # endregion

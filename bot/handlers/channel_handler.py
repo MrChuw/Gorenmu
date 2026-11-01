@@ -25,6 +25,12 @@ class ChannelHandler:
 
         return message.startswith(start) or self.bot.channels.is_online(target)
 
+    def is_online_sync(self, target: Context | ChatMessage) -> bool:
+        message = target.message.text if isinstance(target, Context) else target.text
+        start = f"{self.bot.channels.prefix(target)}start"
+
+        return message.startswith(start) or self.bot.channels.is_online(target)
+
     async def is_enabled(self, target: Context | ChatMessage, command_name: str = "") -> bool:
         return await self.bot.CommandHandler.is_enabled(target, command=command_name)
 

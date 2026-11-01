@@ -16,6 +16,9 @@ class Wedding(Base, TimestampMixin):
     active_marriage = fields.BooleanField(default=True)
     who_separated = fields.IntField(null=True)
 
+    user_1_id: int
+    user_2_id: int
+
     class Meta:
         table = "wedding"
 

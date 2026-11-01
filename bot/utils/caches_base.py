@@ -17,6 +17,8 @@ if TYPE_CHECKING:
     from aiocache import SimpleMemoryCache
     from aiohttp_client_cache import CachedResponse, CachedSession
 
+    from bot.bot import Gorenmu
+
 
 def _run_sync(coro):
     try:
@@ -152,7 +154,9 @@ class BaseCachedSession(ABC):
     session: CachedSession
     extra_headers: dict[str, str]
 
-    def __init__(self, bot, useragent: str, cache_name: str | None = None, headers: dict[str, str] | None = None):
+    def __init__(
+        self, bot: Gorenmu, useragent: str, cache_name: str | None = None, headers: dict[str, str] | None = None
+    ):
         self.bot = bot
         self.upload_url = self.bot.config.ApisConfig.file_upload_url / "*"
         self.feridinha_url = self.bot.config.ApisConfig.feridinha_url / "*"

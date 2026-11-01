@@ -32,7 +32,7 @@ class {command_title}Cmd(commands.CustomComponent):
     @commands.command(name='{command_name}', aliases=[])
     async def {command_name}(self, ctx: Context, *, args, ) -> Response:
         translations = self.translations.{command_title}
-        return translations.parent.Exceptions.echo(ctx, args)
+        return translations.parent.Exceptions.echo(args)
 
 
 
