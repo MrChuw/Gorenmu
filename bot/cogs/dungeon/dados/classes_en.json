@@ -1,0 +1,130 @@
+{
+    "w": {
+        "M": {
+            "A": [
+                "Warrior",
+                "Mercenary",
+                "Knight",
+                "Lord",
+                "Grandmaster",
+                "Sword Emperor",
+                "Divine Guardian"
+            ],
+            "B": [
+                "Warrior",
+                "Mercenary",
+                "Knight",
+                "Dark Knight",
+                "Arcane Warrior",
+                "Sword Demon",
+                "Immortal Ascendant"
+            ]
+        },
+        "F": {
+            "A": [
+                "Shieldmaiden",
+                "Mercenary",
+                "Dame",
+                "Lady",
+                "Grandmistress",
+                "Sword Empress",
+                "Divine Guardian"
+            ],
+            "B": [
+                "Shieldmaiden",
+                "Mercenary",
+                "Dark Dame",
+                "Arcane Warrior",
+                "Sword Demoness",
+                "Immortal Ascendant"
+            ]
+        },
+        "emoji": "\u2694\ufe0f"
+    },
+    "a": {
+        "M": {
+            "A": [
+                "Archer",
+                "Sharpshooter",
+                "Sentinel",
+                "Beast Tamer",
+                "Demon Hunter",
+                "Wind Maestro",
+                "Dawn of the Gods"
+            ],
+            "B": [
+                "Archer",
+                "Sharpshooter",
+                "Sentinel",
+                "Hunter",
+                "Arcane Assassin",
+                "Living Shadow",
+                "Twilight of the Gods"
+            ]
+        },
+        "F": {
+            "A": [
+                "Archeress",
+                "Sharpshooter",
+                "Sentinel",
+                "Beast Tamer",
+                "Demon Huntress",
+                "Wind Maestra",
+                "Dawn of the Gods"
+            ],
+            "B": [
+                "Archeress",
+                "Sharpshooter",
+                "Sentinel",
+                "Huntress",
+                "Arcane Assassin",
+                "Living Shadow",
+                "Twilight of the Gods"
+            ]
+        },
+        "emoji": "\ud83c\udff9"
+    },
+    "m": {
+        "M": {
+            "A": [
+                "Wizard",
+                "Feiticeiro",
+                "Elemental Master",
+                "Alchemist",
+                "Mind Thief",
+                "Necromancer",
+                "Lich"
+            ],
+            "B": [
+                "Wizard",
+                "Feiticeiro",
+                "Elemental Master",
+                "Cleric",
+                "Archbishop",
+                "Divine Conjurer",
+                "Angel"
+            ]
+        },
+        "F": {
+            "A": [
+                "Witch",
+                "Sorceress",
+                "Elemental Mistress",
+                "Alchemist",
+                "Mind Thief",
+                "Necromancer",
+                "Lich"
+            ],
+            "B": [
+                "Witch",
+                "Sorceress",
+                "Elemental Mistress",
+                "Cleric",
+                "Archbishop",
+                "Divine Conjurer",
+                "Angel"
+            ]
+        },
+        "emoji": "\ud83e\uddd9"
+    }
+}

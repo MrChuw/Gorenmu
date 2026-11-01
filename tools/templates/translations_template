@@ -19,24 +19,24 @@ class Translations(TranslationBase):
 
 class {command_title}(TBase):
     def __init__(self, parent: Translations):
-        super().__init__(parent)
         self.prefix = "{command_title}"
+        super().__init__(parent, __file__)
 
     def placeholder(self, **kwargs) -> Response:
         text = self.get_text(self._cname, **kwargs)
-        return Response(ctx=self.ctx_get(), success=True, response_string=text)
+        return Response(ctx=self.ctx_get(), success=True, response=text)
 
     def placeholder1(self, name1, name2) -> Response:
         text = self.get_text(self._cname, name1=name1, name2=name2)
-        return Response(ctx=self.ctx_get(), success=True, response_string=text)
+        return Response(ctx=self.ctx_get(), success=True, response=text)
 
     def placeholder_error(self, **kwargs) -> Response:
         text = self.get_text(self._cname, **kwargs)
-        return Response(ctx=self.ctx_get(), success=False, response_string=text)
+        return Response(ctx=self.ctx_get(), success=False, response=text)
 
     def placeholder_error1(self, name1, name2) -> Response:
         text = self.get_text(self._cname, name1=name1, name2=name2)
-        return Response(ctx=self.ctx_get(), success=False, response_string=text)
+        return Response(ctx=self.ctx_get(), success=False, response=text)
 
     def placeholder_entry(self, **kwargs) -> str | TranslationEntry:
         if not kwargs:

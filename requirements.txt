@@ -193,9 +193,7 @@ urllib3==2.5.0
     #   botocore
     #   clickhouse-connect
 uvicorn==0.35.0
-    # via
-    #   gorenmu (pyproject.toml)
-    #   twitchio
+    # via twitchio
 uvloop==0.22.1
     # via gorenmu (pyproject.toml)
 watchdog==6.0.0

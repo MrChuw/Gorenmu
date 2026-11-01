@@ -10,9 +10,7 @@ if TYPE_CHECKING:
     from bot.bot import Gorenmu
 
 
-class {command_title}Cmd(commands.CustomComponent[Translations]):
-    translations: Translations
-
+class {command_title}Cmd(commands.CustomComponent):
     def __init__(self, bot: Gorenmu) -> None:
         self.bot = bot
         self.translations: Translations = Translations(bot, parent=self)

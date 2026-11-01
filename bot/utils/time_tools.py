@@ -67,6 +67,7 @@ class TimeTools(metaclass=Singleton):
     def __init__(self, default_timezone: tzinfo = UTC) -> None:
         self.default_timezone: tzinfo = default_timezone
         self.TimeConvert = self._TimeConvert(default_timezone)
+        self.Others = self._Others()
 
     class _TimeConvert:
         """
@@ -326,7 +327,6 @@ class TimeTools(metaclass=Singleton):
 
             return [u for u in _ALL_UNITS if u != keep]
 
-    _TimeConvert: _TimeConvert
     TimeConvert: _TimeConvert  # NOQA
 
     class Timeout:
@@ -502,3 +502,14 @@ class TimeTools(metaclass=Singleton):
             loop = asyncio.get_running_loop()
             offset = datetime.now(UTC).timestamp() - loop.time()
             return datetime.fromtimestamp(self._when + offset, tz=UTC)
+
+    class _Others:
+        @staticmethod
+        def on_cooldown(last_action_time: datetime, now: datetime | None = None, s: float = 0) -> timedelta | None:
+            now = now or datetime.now(UTC)
+            cooldown_end_time = last_action_time + timedelta(seconds=s)
+            if now < cooldown_end_time:
+                return cooldown_end_time - now
+            return None
+
+    Others: _Others  # NOQA

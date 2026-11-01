@@ -1,0 +1,122 @@
+{
+    "vitoria": {
+        "order_by": "wins",
+        "title": "vit\u00f3rias",
+        "class_": null
+    },
+    "vitorias": {
+        "order_by": "wins",
+        "title": "vit\u00f3rias",
+        "class_": null
+    },
+    "vit\u00f3ria": {
+        "order_by": "wins",
+        "title": "vit\u00f3rias",
+        "class_": null
+    },
+    "vit\u00f3rias": {
+        "order_by": "wins",
+        "title": "vit\u00f3rias",
+        "class_": null
+    },
+    "win": {
+        "order_by": "wins",
+        "title": "vit\u00f3rias",
+        "class_": null
+    },
+    "wins": {
+        "order_by": "wins",
+        "title": "vit\u00f3rias",
+        "class_": null
+    },
+    "derrota": {
+        "order_by": "defeats",
+        "title": "derrotas",
+        "class_": null
+    },
+    "derrotas": {
+        "order_by": "defeats",
+        "title": "derrotas",
+        "class_": null
+    },
+    "lose": {
+        "order_by": "defeats",
+        "title": "derrotas",
+        "class_": null
+    },
+    "losses": {
+        "order_by": "defeats",
+        "title": "derrotas",
+        "class_": null
+    },
+    "winrate": {
+        "order_by": "wins",
+        "title": "winrate",
+        "class_": null
+    },
+    "guerreiro": {
+        "order_by": "level",
+        "title": "guerreiros",
+        "class_": "w"
+    },
+    "guerreiros": {
+        "order_by": "level",
+        "title": "guerreiros",
+        "class_": "w"
+    },
+    "guerreira": {
+        "order_by": "level",
+        "title": "guerreiros",
+        "class_": "w"
+    },
+    "guerreiras": {
+        "order_by": "level",
+        "title": "guerreiros",
+        "class_": "w"
+    },
+    "mago": {
+        "order_by": "level",
+        "title": "magos",
+        "class_": "m"
+    },
+    "magos": {
+        "order_by": "level",
+        "title": "magos",
+        "class_": "m"
+    },
+    "maga": {
+        "order_by": "level",
+        "title": "magos",
+        "class_": "m"
+    },
+    "magas": {
+        "order_by": "level",
+        "title": "magos",
+        "class_": "m"
+    },
+    "arqueiro": {
+        "order_by": "level",
+        "title": "arqueiros",
+        "class_": "a"
+    },
+    "arqueiros": {
+        "order_by": "level",
+        "title": "arqueiros",
+        "class_": "a"
+    },
+    "arqueira": {
+        "order_by": "level",
+        "title": "arqueiros",
+        "class_": "a"
+    },
+    "arqueiras": {
+        "order_by": "level",
+        "title": "arqueiros",
+        "class_": "a"
+    },
+    "default": {
+        "order_by": "level",
+        "title": "dungeons",
+        "class_": null
+    }
+}

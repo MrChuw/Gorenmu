@@ -18,6 +18,24 @@ if TYPE_CHECKING:
     from aiohttp_client_cache import CachedResponse, CachedSession
 
 
+def _run_sync(coro):
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        loop = None
+    if loop is None:
+        return asyncio.run(coro)
+    else:
+        try:
+            return loop.run_until_complete(coro)
+        except RuntimeError:
+            import concurrent.futures
+
+            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
+                future = executor.submit(lambda: asyncio.run(coro))
+                return future.result()
+
+
 class MemoryCacheCore:
     def __init__(self, ttl: timedelta = timedelta(hours=12)):
         from aiocache import Cache as aioCache
@@ -27,6 +45,7 @@ class MemoryCacheCore:
         self.key_index: dict[str, set[str]] = {}
         self.ttl: float | int = ttl.total_seconds()
         self._scheduler = ExpiryScheduler(self._expire_callback)
+        self.sync = SyncMemoryCache(self)
 
     def _expire_callback(self, key: str, namespace: str):
         if namespace in self.key_index:
@@ -98,6 +117,35 @@ class MemoryCacheCore:
 
     async def close(self):
         await self._scheduler.close()
+
+
+class SyncMemoryCache:
+    def __init__(self, instance: MemoryCacheCore):
+        self._instance = instance
+
+    def get(self, *args, **kwargs):
+        return _run_sync(self._instance.get(*args, **kwargs))  # ty: ignore[unresolved-attribute]
+
+    def set(self, *args, **kwargs):
+        return _run_sync(self._instance.set(*args, **kwargs))  # ty: ignore[unresolved-attribute]
+
+    def delete(self, *args, **kwargs):
+        return _run_sync(self._instance.delete(*args, **kwargs))  # ty: ignore[unresolved-attribute]
+
+    def get_by_name(self, *args, **kwargs):
+        return _run_sync(self._instance.get_by_name(*args, **kwargs))  # ty: ignore[unresolved-attribute]
+
+    def list(self, *args, **kwargs):
+        return _run_sync(self._instance.list(*args, **kwargs))  # ty: ignore[unresolved-attribute]
+
+    def multi_set(self, *args, **kwargs):
+        return _run_sync(self._instance.multi_set(*args, **kwargs))  # ty: ignore[unresolved-attribute]
+
+    def list_keys(self, *args, **kwargs):
+        return _run_sync(self._instance.list_keys(*args, **kwargs))  # ty: ignore[unresolved-attribute]
+
+    def close(self):
+        return _run_sync(self._instance.close())
 
 
 class BaseCachedSession(ABC):

@@ -3,7 +3,7 @@ import contextlib
 import datetime
 import logging
 import os
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 import pytest_asyncio
@@ -31,6 +31,24 @@ class FilterOutConduitWarnings(logging.Filter):
 def filter_twitchio_conduit_warnings():
     logger = logging.getLogger("twitchio.client")
     logger.addFilter(FilterOutConduitWarnings())
+
+
+@pytest_asyncio.fixture(autouse=True)
+async def suppress_twitchio_websockets():
+    original_init = twitchio.client.Client.__init__
+
+    def mock_init(self, *args, **kwargs):
+        original_init(self, *args, **kwargs)
+        self._websockets = {}
+
+    async def mock_close(self, **options):
+        pass
+
+    with (
+        patch.object(twitchio.client.Client, "__init__", mock_init),
+        patch.object(twitchio.client.Client, "close", mock_close),
+    ):
+        yield
 
 
 @pytest.fixture

@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 class Player(Base, TimestampMixin):
     class_ = fields.CharField(max_length=10)
     gender = fields.CharField(max_length=10)
-    dungeon = fields.CharField(max_length=500)
+    dungeon = fields.IntField(null=True)
     wins = fields.IntField(default=0)
     defeats = fields.IntField(default=0)
     level = fields.IntField(default=1)

@@ -1,0 +1,131 @@
+{
+    "w": {
+        "M": {
+            "A": [
+                "Guerreiro",
+                "Mercen\u00e1rio",
+                "Cavaleiro",
+                "Lord",
+                "Gr\u00e3o Mestre",
+                "Imperador da Espada",
+                "Guardi\u00e3o Divino"
+            ],
+            "B": [
+                "Guerreiro",
+                "Mercen\u00e1rio",
+                "Cavaleiro",
+                "Cavaleiro das Trevas",
+                "Guerreiro Arcano",
+                "Dem\u00f4nio da Espada",
+                "Ascendente Imortal"
+            ]
+        },
+        "F": {
+            "A": [
+                "Guerreira",
+                "Mercen\u00e1ria",
+                "Cavaleira",
+                "Lord",
+                "Gr\u00e3 Mestra",
+                "Imperatriz da Espada",
+                "Guardi\u00e3 Divina"
+            ],
+            "B": [
+                "Guerreira",
+                "Mercen\u00e1ria",
+                "Cavaleira",
+                "Cavaleira das Trevas",
+                "Guerreira Arcana",
+                "Dem\u00f4nia da Espada",
+                "Ascendente Imortal"
+            ]
+        },
+        "emoji": "\u2694\ufe0f"
+    },
+    "a": {
+        "M": {
+            "A": [
+                "Arqueiro",
+                "Atirador de Elite",
+                "Sentinela",
+                "Domador Bestial",
+                "Ca\u00e7ador de Dem\u00f4nios",
+                "Maestro dos Ventos",
+                "Aurora dos Deuses"
+            ],
+            "B": [
+                "Arqueiro",
+                "Atirador de Elite",
+                "Sentinela",
+                "Ca\u00e7ador",
+                "Assassino Arcano",
+                "Sombra Viva",
+                "Crep\u00fasculo dos Deuses"
+            ]
+        },
+        "F": {
+            "A": [
+                "Arqueira",
+                "Atiradora de Elite",
+                "Sentinela",
+                "Domadora Bestial",
+                "Ca\u00e7adora de Dem\u00f4nios",
+                "Maestrina dos Ventos",
+                "Aurora dos Deuses"
+            ],
+            "B": [
+                "Arqueira",
+                "Atiradora de Elite",
+                "Sentinela",
+                "Ca\u00e7adora",
+                "Assassina Arcana",
+                "Sombra Viva",
+                "Crep\u00fasculo dos Deuses"
+            ]
+        },
+        "emoji": "\ud83c\udff9"
+    },
+    "m": {
+        "M": {
+            "A": [
+                "Mago",
+                "Feiticeiro",
+                "Mestre Elemental",
+                "Alquimista",
+                "Ladr\u00e3o de Mentes",
+                "Necromante",
+                "Lich"
+            ],
+            "B": [
+                "Mago",
+                "Feiticeiro",
+                "Mestre Elemental",
+                "Cl\u00e9rigo",
+                "Arcebispo",
+                "Conjurador dos Divinos",
+                "Anjo"
+            ]
+        },
+        "F": {
+            "A": [
+                "Maga",
+                "Feiticeira",
+                "Mestra Elemental",
+                "Alquimista",
+                "Ladra de Mentes",
+                "Necromante",
+                "Lich"
+            ],
+            "B": [
+                "Maga",
+                "Feiticeira",
+                "Mestra Elemental",
+                "Cl\u00e9riga",
+                "Arcebispa",
+                "Conjuradora dos Divinos",
+                "Anjo"
+            ]
+        },
+        "emoji": "\ud83e\uddd9"
+    }
+}

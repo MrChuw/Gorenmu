@@ -23,6 +23,7 @@ if TYPE_CHECKING:
     from bot.models import Status
     from bot.models import User as UserDB
     from bot.models.Others.alias import Alias
+    from bot.models.user_extras.player import Player
 
 CODE_LIST = (200, 201, 202, 204, 301, 302, 304, 400, 401, 403, 404, 405, 408, 409, 410, 500, 501, 502, 503, 504)
 
@@ -77,6 +78,7 @@ class MemCache:
         self.Reminder: ReminderCache = ReminderCache()
         self.UserTmi: UserTmiCache = UserTmiCache()
         self.ChannelTmi: ChannelTmiCache = ChannelTmiCache()
+        self.DungeonCache: DungeonCache = DungeonCache()
 
     async def close_all_caches(self):
         for session in vars(self).values():
@@ -244,3 +246,21 @@ class ChannelTmiCache(MemoryCacheCore):
             return None
         await self.set(user_id=user_id, to_cache=channel_tmi)
         return channel_tmi
+
+
+class DungeonCache(MemoryCacheCore):
+    def __init__(self):
+        super().__init__(ttl=timedelta(days=30))
+
+    async def set(self, user: UserDB, player: Player) -> None:
+        await self._set_map(key=str(user.id), value=player, name=user.name, user_id=user.id)
+
+    async def get(self, user_id: int) -> bool | None:
+        return await self._get(str(user_id))
+
+    async def get_by_name(self, name: str) -> bool | None:
+        return await self._get_by_name(name)
+
+    async def delete(self, user: UserDB) -> None:
+        await self._delete(key=str(user.id))
+        self.name_to_user_id.pop(user.name, None)

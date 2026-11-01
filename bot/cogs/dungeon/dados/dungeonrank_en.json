@@ -1,0 +1,112 @@
+{
+    "win": {
+        "order_by": "wins",
+        "title": "wins",
+        "class_": null
+    },
+    "wins": {
+        "order_by": "wins",
+        "title": "wins",
+        "class_": null
+    },
+    "victory": {
+        "order_by": "wins",
+        "title": "wins",
+        "class_": null
+    },
+    "victories": {
+        "order_by": "wins",
+        "title": "wins",
+        "class_": null
+    },
+    "defeat": {
+        "order_by": "defeats",
+        "title": "defeats",
+        "class_": null
+    },
+    "defeats": {
+        "order_by": "defeats",
+        "title": "defeats",
+        "class_": null
+    },
+    "loss": {
+        "order_by": "defeats",
+        "title": "defeats",
+        "class_": null
+    },
+    "losses": {
+        "order_by": "defeats",
+        "title": "defeats",
+        "class_": null
+    },
+    "winrate": {
+        "order_by": "wins",
+        "title": "winrate",
+        "class_": null
+    },
+    "warrior": {
+        "order_by": "level",
+        "title": "warriors",
+        "class_": "w"
+    },
+    "warriors": {
+        "order_by": "level",
+        "title": "warriors",
+        "class_": "w"
+    },
+    "warrior_f": {
+        "order_by": "level",
+        "title": "warriors",
+        "class_": "w"
+    },
+    "warriors_f": {
+        "order_by": "level",
+        "title": "warriors",
+        "class_": "w"
+    },
+    "mage": {
+        "order_by": "level",
+        "title": "mages",
+        "class_": "m"
+    },
+    "mages": {
+        "order_by": "level",
+        "title": "mages",
+        "class_": "m"
+    },
+    "mage_f": {
+        "order_by": "level",
+        "title": "mages",
+        "class_": "m"
+    },
+    "mages_f": {
+        "order_by": "level",
+        "title": "mages",
+        "class_": "m"
+    },
+    "archer": {
+        "order_by": "level",
+        "title": "archers",
+        "class_": "a"
+    },
+    "archers": {
+        "order_by": "level",
+        "title": "archers",
+        "class_": "a"
+    },
+    "archer_f": {
+        "order_by": "level",
+        "title": "archers",
+        "class_": "a"
+    },
+    "archers_f": {
+        "order_by": "level",
+        "title": "archers",
+        "class_": "a"
+    },
+    "default": {
+        "order_by": "level",
+        "title": "dungeons",
+        "class_": null
+    }
+}
