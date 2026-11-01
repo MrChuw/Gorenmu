@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import urllib.parse
 from typing import TYPE_CHECKING
 
 from urlextract import URLExtract
@@ -20,14 +21,24 @@ class ShortenCmd(commands.CustomComponent):
         self.UploadThings: UploadThings = UploadThings(bot)
         self.SessionsCaches: SessionsCaches = SessionsCaches(bot)
 
-    # TODO: Fix crash on no-https on url(s)
+    @staticmethod
+    def prepare_links(raw_links: list[str | tuple]) -> list[str]:
+        links: list[str] = []
+        for raw in raw_links:
+            link = raw[0] if raw and isinstance(raw, tuple) else raw
+            if not link:
+                continue
+            if not urllib.parse.urlsplit(link).scheme:
+                link = f"https://{link}"
+            links.append(link)
+        return links
+
     @commands.command(name="shorten", aliases=["short"])
     async def shorten(self, ctx: Context, *, content) -> Response:
         raw_links = URLExtract().find_urls(text=content)
-        if not raw_links:
+        links = self.prepare_links(raw_links)
+        if not links:
             return self.translations.Shorten.no_urls()
-
-        links: list[str] = [link[0] if isinstance(link, tuple) else link for link in raw_links]
         session = self.SessionsCaches.Shorten.session
 
         if len(links) > 1:

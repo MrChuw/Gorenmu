@@ -46,6 +46,17 @@ async def test_one_link(interact, mock_context: MockContext, lang: str, expected
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("lang, expected", Params.one_link)
+async def test_one_link_without_https(interact, mock_context: MockContext, lang: str, expected: str):
+    session = interact.SessionsCaches.Shorten.session
+    async with mock_context.MockBuilder.Session.post_json(session, Params.json_success):
+        await base_shorten(
+            interact, mock_context, lang=lang, content="www.someurl.org/url", expected=expected, success=True
+        )
+        assert session.post.call_args.kwargs["json"]["longUrl"] == "https://www.someurl.org/url"
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("lang, expected", Params.multiple_links)
 async def test_multiple_links(interact, mock_context: MockContext, lang: str, expected: str):
     session = interact.SessionsCaches.Shorten.session
