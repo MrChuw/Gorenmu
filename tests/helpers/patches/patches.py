@@ -13,6 +13,7 @@ from freezegun import freeze_time
 from bot.apis.ivrfi.parsers.subage import SubAge
 from bot.apis.ivrfi.parsers.user import UserElement
 from bot.apis.weather import Forecast, Geocoding
+from bot.cogs.lottery.data import tools as lottery_tools
 from bot.cogs.pixelsorting.command import pixelsorting
 from bot.cogs.preview.command.preview import PreviewCmd
 from bot.cogs.randomscp.command import randomscp
@@ -216,6 +217,25 @@ class MockBuilder:
         def __init__(self, builder):
             self.builder = builder
             self.randomscp = randomscp
+            self.lottery_tools = lottery_tools
+
+        def bet_flow(self, side_effect=None) -> MockBuilder:
+            self.builder.patches["bet_flow"].append(
+                patch.object(self.lottery_tools, "bet_flow", AsyncMock(side_effect=side_effect))
+            )
+            return self.builder
+
+        def consultation_history(self, side_effect=None) -> MockBuilder:
+            self.builder.patches["consultation_history"].append(
+                patch.object(self.lottery_tools, "consultation_history", AsyncMock(side_effect=side_effect))
+            )
+            return self.builder
+
+        def ticket(self, side_effect=None) -> MockBuilder:
+            self.builder.patches["ticket"].append(
+                patch.object(self.lottery_tools, "ticket", AsyncMock(side_effect=side_effect))
+            )
+            return self.builder
 
         def get_scp(self, return_value: str | None = None, side_effect=None, status=200) -> MockBuilder:
             mock_get = AsyncMock(side_effect=side_effect)
