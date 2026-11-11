@@ -39,16 +39,15 @@ class Cookies(Base, TimestampMixin):
         return self
 
     async def gift_all(self, value: int, total: int) -> Cookies:
-        self.cooldown = datetime.now(UTC) + timedelta(hours=6)
+        unredeemed = self.not_redeemed()
+        self.cooldown = self.cooldown + timedelta(hours=6 * unredeemed)
         if self.stocked:
             self.stocked -= value
         self.donated += total
         await self.save()
         return self
 
-    async def gift(self, value: int, cooldown: bool = True) -> Cookies:
-        if not cooldown and not self.stocked:
-            self.cooldown = self.cooldown + timedelta(hours=6)
+    async def gift(self, value: int) -> Cookies:
         if self.stocked:
             self.stocked -= value
         self.donated += value
@@ -69,10 +68,10 @@ class Cookies(Base, TimestampMixin):
         await self.save()
         return self
 
-    async def stock_all(self, value: int) -> Cookies:
-        self.cooldown = datetime.now(UTC) + timedelta(hours=6)
-        self.stocked = self.stocked + value
-        self.total = self.total + value
+    async def sm_update(self, wager: int | float, reward: int) -> Cookies:
+        self.cooldown = self.cooldown + timedelta(hours=6 * wager if wager != 0 else 1)
+        self.stocked = self.stocked + reward
+        self.total = self.total + reward
         await self.save()
         return self
 

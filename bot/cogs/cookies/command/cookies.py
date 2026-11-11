@@ -52,6 +52,8 @@ class CookieCmd(commands.CustomComponent):
         elif 1 < amount <= amount_available:
             await cookie.daily_update(amount)
             return translations.multiple_eat(amount)
+        elif amount > amount_available and datetime.datetime.now(datetime.UTC) > cookie.cooldown:
+            return translations.not_enough_cookies(amount_available)
         elif datetime.datetime.now(datetime.UTC) > cookie.cooldown:
             await cookie.daily_update(1)
             return translations.eat(self.translations.Eat.random_line())
@@ -120,7 +122,7 @@ class CookieCmd(commands.CustomComponent):
             await cookie_to.receive_update(amount_available)
             return translations.multiple_gift(name, amount_available)
         if amount <= cookie_from.stocked:
-            await cookie_from.gift(amount, cooldown=on_cooldown)
+            await cookie_from.gift(amount)
             await cookie_to.receive_update(amount)
             if amount == 1:
                 return translations.gift(name)
@@ -150,12 +152,15 @@ class CookieCmd(commands.CustomComponent):
         amount, is_all = self.StringTools.to_all(amount_in, amount_available, all_options, default=1)
         amount = math.floor(amount)
 
+        if amount < 1:
+            return translations.negative_amount(amount)
+
         if on_cooldown:
             time = self.translations.SupportTools.TimeTools.Humanize(ctx.user.language).precisedelta(cookie_cooldown)
             return self.translations.Cookies.daily_limit_reached(time)
 
         if is_all:
-            await cookie.stock_all(amount_available)
+            await cookie.stock(amount_available)
             return translations.stock(amount_available)
         if amount <= amount_available:
             await cookie.stock(amount)
@@ -171,13 +176,11 @@ class CookieCmd(commands.CustomComponent):
     @cookies.command(name="top")
     async def top(self, ctx: Context, order_by: str = "stocked"):
         translations = self.translations.Top
-        if order_by not in translations.rank_dict() and order_by is not None:
+        if order_by not in translations.rank_dict():
             return translations.ranks(", ".join(list(translations.rank_dict().keys())))
-        elif order_by is None:
-            order_by = "stocked"
         order_by, title = translations.rank_dict()[order_by]
         cookies = await Cookies.all().order_by(f"-{order_by}").prefetch_related("user").limit(10)
-        emojis = "🏆🥈🥉🏅🏅"
+        emojis = "🏆🥈🥉🏅🏅🏅🏅🏅🏅🏅"
         top_10ish = [
             f"{emoji} @{cookie.user.name}: ({getattr(cookie, order_by)})"
             for emoji, cookie in zip(emojis, cookies, strict=False)
@@ -203,9 +206,11 @@ class CookieCmd(commands.CustomComponent):
 
         amount_available = cookie.not_redeemed()
         amount, is_all = self.StringTools.to_all(amount_in, amount_available, all_options, default=1)
-
-        if amount is None:
-            return translations.invalid_amount(amount_in, amount_available)
+        amount = math.floor(amount)
+        if amount < 1:
+            return translations.negative_amount(amount)
+        if amount > amount_available:
+            return translations.not_enough_cookies(amount, amount_available)
 
         fruits = _get_fruit_emojis()
         emotes = await _get_emotes(ctx, fruits, self.emotes)
@@ -214,30 +219,24 @@ class CookieCmd(commands.CustomComponent):
         time_suffix = await parse_time(amount_available, ctx, is_all, self.translations)
         amount_label = f"{amount_in} {amount}" if is_all else amount
 
-        total_reward, reward_counts, sequences = await all_slotmachine(
-            fruits=emotes, rewards=rewards, quantidade=amount
-        )
+        total_reward, _, sequences = await all_slotmachine(fruits=emotes, rewards=rewards, quantidade=amount)
 
-        reward_counts = sorted(reward_counts.items())  # NOQA
         # TODO Future: show reward breakdown. Maybe a nice custom site with spins and the results
         # breakdown = ", ".join([f"{count} of {value}" for value, count in reward counts])
-
-        is_all_mode = not amount.is_integer() and is_all
-        stock_method = cookie.stock_all if is_all_mode else cookie.stock
 
         if total_reward:
             emote = await self.RandomUtils.pick_dynamic(self.emotes.get_pat(ctx, 10), "PogChamp", self.bot)
             total = total_reward * self.multiplicador
-            await stock_method(amount_available)  # NOQA
+            await cookie.sm_update(amount, total)
             suffix = translations.cookie_win_suffix(total, time_suffix)
         else:
             emote = await self.RandomUtils.pick_dynamic(self.emotes.get_pat(ctx, 10), "peepoSad", self.bot)
-            await stock_method(0)  # NOQA
+            await cookie.sm_update(amount, 0)
             suffix = translations.cookie_loss_suffix(time_suffix)
 
         prefix = f'[ {" | ".join(sequences[0])} ]' if amount == 1 and total_reward and len(sequences) == 1 else ""
 
-        if is_all_mode or amount_available != 1:
+        if amount_available != 1:
             return translations.accumulated_message(prefix, amount_label, suffix, emote)
         else:
             return translations.last_cookie_message(prefix, suffix, emote)

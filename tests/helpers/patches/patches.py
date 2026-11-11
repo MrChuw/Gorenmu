@@ -213,6 +213,12 @@ class MockBuilder:
             )
             return self.builder
 
+        def get_pat(self, return_value: Any = None) -> MockBuilder:
+            self.builder.patches["get_pat"].append(
+                patch("bot.apis.emotes.Emotes.get_pat", AsyncMock(return_value=return_value))
+            )
+            return self.builder
+
     class _Commands:
         def __init__(self, builder):
             self.builder = builder

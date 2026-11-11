@@ -368,3 +368,84 @@ async def base_slotmachine(
 #         seed=44296,
 #         success=True,
 #     )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("lang", ["en", "pt_BR"])
+async def test_win_consumes_only_the_wager(interact, mock_context: MockContext, lang: str):
+    cooldown = datetime.datetime.now(datetime.UTC) - datetime.timedelta(hours=24)
+    values = [10, 0, 10, 10, cooldown]
+    await prepare_cookie_context(mock_context, lang, 2, values, interact)
+    async with mock_context.MockBuilder.Emotes.get_random_by_amount([]).Emotes.get_pat([]):
+        await asyncio.sleep(0.01)
+        response: Response = await interact.slotmachine._callback(interact, mock_context, "1")
+    cookie = await Cookies.get(user=mock_context.user)
+    stored = cookie.cooldown if cookie.cooldown.tzinfo else cookie.cooldown.replace(tzinfo=datetime.UTC)
+    mock_context.Asserter.assert_boolean(response.success, True)
+    mock_context.Asserter.assert_number(cookie.stocked, 3, strict=True)
+    mock_context.Asserter.assert_number(cookie.total, 3, strict=True)
+    assert stored == cooldown + datetime.timedelta(hours=6)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("lang", ["en", "pt_BR"])
+async def test_loss_consumes_the_wager(interact, mock_context: MockContext, lang: str):
+    cooldown = datetime.datetime.now(datetime.UTC) - datetime.timedelta(hours=24)
+    values = [10, 0, 10, 10, cooldown]
+    await prepare_cookie_context(mock_context, lang, 0, values, interact)
+    async with mock_context.MockBuilder.Emotes.get_random_by_amount([]).Emotes.get_pat([]):
+        await asyncio.sleep(0.01)
+        response: Response = await interact.slotmachine._callback(interact, mock_context, "1")
+    cookie = await Cookies.get(user=mock_context.user)
+    stored = cookie.cooldown if cookie.cooldown.tzinfo else cookie.cooldown.replace(tzinfo=datetime.UTC)
+    mock_context.Asserter.assert_boolean(response.success, True)
+    mock_context.Asserter.assert_number(cookie.stocked, 0, strict=True)
+    mock_context.Asserter.assert_number(cookie.total, 0, strict=True)
+    assert stored == cooldown + datetime.timedelta(hours=6)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("lang, expected", Params.negative_amount)
+async def test_negative_amount(interact, mock_context: MockContext, lang: str, expected: str):
+    cooldown = datetime.datetime.now(datetime.UTC) - datetime.timedelta(hours=24)
+    values = [10, 0, 10, 10, cooldown]
+    await prepare_cookie_context(mock_context, lang, 2, values, interact)
+    response: Response = await interact.slotmachine._callback(interact, mock_context, "-3")
+    cookie = await Cookies.get(user=mock_context.user)
+    stored = cookie.cooldown if cookie.cooldown.tzinfo else cookie.cooldown.replace(tzinfo=datetime.UTC)
+    mock_context.Asserter.assert_string(response.response, expected)
+    mock_context.Asserter.assert_boolean(response.success, False)
+    mock_context.Asserter.assert_number(cookie.stocked, 0, strict=True)
+    mock_context.Asserter.assert_number(cookie.total, 0, strict=True)
+    assert stored == cooldown
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("lang, expected", Params.not_enough_cookies)
+async def test_not_enough_cookies(interact, mock_context: MockContext, lang: str, expected: str):
+    cooldown = datetime.datetime.now(datetime.UTC) - datetime.timedelta(hours=21)
+    values = [10, 0, 10, 10, cooldown]
+    await prepare_cookie_context(mock_context, lang, 2, values, interact)
+    response: Response = await interact.slotmachine._callback(interact, mock_context, "10")
+    cookie = await Cookies.get(user=mock_context.user)
+    stored = cookie.cooldown if cookie.cooldown.tzinfo else cookie.cooldown.replace(tzinfo=datetime.UTC)
+    mock_context.Asserter.assert_string(response.response, expected)
+    mock_context.Asserter.assert_boolean(response.success, False)
+    mock_context.Asserter.assert_number(cookie.stocked, 0, strict=True)
+    mock_context.Asserter.assert_number(cookie.total, 0, strict=True)
+    assert stored == cooldown
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("lang", ["en", "pt_BR"])
+async def test_fractional_amount_is_floored(interact, mock_context: MockContext, lang: str):
+    cooldown = datetime.datetime.now(datetime.UTC) - datetime.timedelta(hours=24)
+    values = [10, 0, 10, 10, cooldown]
+    await prepare_cookie_context(mock_context, lang, 2, values, interact)
+    async with mock_context.MockBuilder.Emotes.get_random_by_amount([]).Emotes.get_pat([]):
+        await asyncio.sleep(0.01)
+        response: Response = await interact.slotmachine._callback(interact, mock_context, "2.5")
+    cookie = await Cookies.get(user=mock_context.user)
+    stored = cookie.cooldown if cookie.cooldown.tzinfo else cookie.cooldown.replace(tzinfo=datetime.UTC)
+    mock_context.Asserter.assert_boolean(response.success, True)
+    assert stored == cooldown + datetime.timedelta(hours=12)

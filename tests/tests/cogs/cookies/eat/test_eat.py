@@ -1,7 +1,10 @@
+import datetime
+
 import pytest
 
 from bot.cogs.cookies.command.cookies import CookieCmd
 from bot.ext import Response
+from bot.models import Cookies
 from bot.utils import Check
 from tests.helpers.mock_classes import MockContext
 from tests.tests.cogs.cookies.eat.test_params import Params
@@ -90,3 +93,21 @@ async def test_amount_negative(interact, mock_context: MockContext, lang: str, e
 #         expected=expected,
 #         success=False,
 #     )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("lang, expected", Params.not_enough_cookies)
+async def test_not_enough_cookies(interact, mock_context: MockContext, lang: str, expected: str):
+    cooldown = datetime.datetime.now(datetime.UTC) - datetime.timedelta(hours=11)
+    await mock_context.prepare_context(lang, interact=interact)
+    await Check.cookie_check(mock_context, interact.translations)
+    cookie = await Cookies.get_cookie(mock_context, interact.translations)
+    assert isinstance(cookie, Cookies)
+    cookie.cooldown = cooldown
+    await cookie.save()
+    response: Response = await interact.eat._callback(interact, mock_context, "5")
+    cookie = await Cookies.get(user=mock_context.user)
+    stored = cookie.cooldown if cookie.cooldown.tzinfo else cookie.cooldown.replace(tzinfo=datetime.UTC)
+    mock_context.Asserter.assert_string(response.response, expected[0])
+    mock_context.Asserter.assert_boolean(response.success, False)
+    assert stored == cooldown

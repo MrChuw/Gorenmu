@@ -80,3 +80,18 @@ class Params:
         pytest.param("en", "you can only stock 4 🍪.", marks=pytest.mark.en, id="en"),
         pytest.param("pt_BR", "você só pode estocar 4.", marks=pytest.mark.pt_BR, id="pt_BR"),
     ]
+
+    negative_amount: ClassVar[list] = [
+        pytest.param(
+            "en",
+            "you can't stock -5 cookies. The minimum is 1 cookie.",
+            marks=pytest.mark.en,
+            id="en",
+        ),
+        pytest.param(
+            "pt_BR",
+            "você não pode estocar -5 cookies. O mínimo é 1 cookie.",
+            marks=pytest.mark.pt_BR,
+            id="pt_BR",
+        ),
+    ]

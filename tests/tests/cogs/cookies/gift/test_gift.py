@@ -1,3 +1,5 @@
+import datetime
+
 import pytest
 
 from bot.cogs.cookies.command.cookies import CookieCmd
@@ -238,6 +240,39 @@ async def test_other_user(interact, mock_context: MockContext, lang: str, expect
         expected=expected,
         success=True,
     )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("lang, expected", Params.other_user_all_remainder)
+async def test_other_user_all_preserves_remainder(interact, mock_context: MockContext, lang: str, expected: str):
+    values = {
+        "donated": 10,
+        "stocked": 3,
+        "received": 10,
+        "consumed": 10,
+        "cooldown": datetime.datetime.now(datetime.UTC) - datetime.timedelta(hours=20),
+    }
+    await base_user_edited(
+        interact,
+        mock_context,
+        lang=lang,
+        content=["channelname", "all"],
+        expected=expected,
+        values=values,
+        success=True,
+    )
+
+    sender_cookie = await Cookies.get(user=mock_context.user)
+    stored = (
+        sender_cookie.cooldown if sender_cookie.cooldown.tzinfo else sender_cookie.cooldown.replace(tzinfo=datetime.UTC)
+    )
+    mock_context.Asserter.assert_number(sender_cookie.stocked, 0, strict=True)
+    mock_context.Asserter.assert_number(sender_cookie.donated, 17, strict=True)
+    assert stored == values["cooldown"] + datetime.timedelta(hours=24)
+
+    receiver_user = await User.get_or_none(name="channelname")
+    receiver_cookie = await Cookies.get(user=receiver_user)
+    mock_context.Asserter.assert_number(receiver_cookie.stocked, 10, strict=True)
 
 
 # @pytest.mark.asyncio

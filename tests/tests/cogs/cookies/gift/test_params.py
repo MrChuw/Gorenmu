@@ -121,6 +121,21 @@ class Params:
         ),
     ]
 
+    other_user_all_remainder: ClassVar[list] = [
+        pytest.param(
+            "en",
+            "you gifted @channelname with 7 cookie 🎁",
+            marks=pytest.mark.en,
+            id="en",
+        ),
+        pytest.param(
+            "pt_BR",
+            "você presenteou @channelname com 7 cookie 🎁",
+            marks=pytest.mark.pt_BR,
+            id="pt_BR",
+        ),
+    ]
+
     other_user_no_amount: ClassVar[list] = [
         pytest.param("en", ["you gave @channelname a cookie 🎁"], marks=pytest.mark.en, id="en"),
         pytest.param(

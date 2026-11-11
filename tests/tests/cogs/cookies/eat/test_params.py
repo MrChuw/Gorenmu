@@ -61,6 +61,11 @@ class Params:
         ),
     ]
 
+    not_enough_cookies: ClassVar[list] = [
+        pytest.param("en", ["you can only eat 2 🍪."], marks=pytest.mark.en, id="en"),
+        pytest.param("pt_BR", ["você só pode comer 2."], marks=pytest.mark.pt_BR, id="pt_BR"),
+    ]
+
     multiple_amount: ClassVar[list] = [
         pytest.param(
             "en",

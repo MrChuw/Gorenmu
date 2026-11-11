@@ -105,6 +105,27 @@ async def test_all(interact, mock_context: MockContext, lang: str, expected: str
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("lang, expected", Params.all)
+async def test_all_preserves_remainder(interact, mock_context: MockContext, lang: str, expected: str):
+    cooldown = datetime.datetime.now(datetime.UTC) - datetime.timedelta(hours=20)
+    values = [10, 0, 10, 10, cooldown]
+    await base_stock(
+        interact,
+        mock_context,
+        lang=lang,
+        content=["all"],
+        values=values,
+        expected=expected,
+        success=True,
+    )
+    cookie = await Cookies.get(user=mock_context.user)
+    stored = cookie.cooldown if cookie.cooldown.tzinfo else cookie.cooldown.replace(tzinfo=datetime.UTC)
+    mock_context.Asserter.assert_number(cookie.stocked, 4, strict=True)
+    mock_context.Asserter.assert_number(cookie.total, 4, strict=True)
+    assert stored == cooldown + datetime.timedelta(hours=24)
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("lang, expected", Params.with_amount)
 async def test_with_amount(interact, mock_context: MockContext, lang: str, expected: str):
     values = [
@@ -165,3 +186,24 @@ async def test_not_enough_cookies(interact, mock_context: MockContext, lang: str
         values=values,
         success=False,
     )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("lang, expected", Params.negative_amount)
+async def test_negative_amount(interact, mock_context: MockContext, lang: str, expected: str):
+    cooldown = datetime.datetime.now(datetime.UTC) - datetime.timedelta(hours=20)
+    values = [10, 0, 10, 10, cooldown]
+    await base_stock(
+        interact,
+        mock_context,
+        lang=lang,
+        content=["-5"],
+        values=values,
+        expected=expected,
+        success=False,
+    )
+    cookie = await Cookies.get(user=mock_context.user)
+    stored = cookie.cooldown if cookie.cooldown.tzinfo else cookie.cooldown.replace(tzinfo=datetime.UTC)
+    mock_context.Asserter.assert_number(cookie.stocked, 0, strict=True)
+    mock_context.Asserter.assert_number(cookie.total, 0, strict=True)
+    assert stored == cooldown

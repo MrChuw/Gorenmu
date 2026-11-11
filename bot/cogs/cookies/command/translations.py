@@ -74,6 +74,10 @@ class Eat(TBase):
         text = self.get_text(self._cname, amount=amount)
         return Response(ctx=self.ctx_get(), success=False, response=text)
 
+    def not_enough_cookies(self, amount_available: int) -> Response:
+        text = self.get_text(self._cname, amount=amount_available)
+        return Response(ctx=self.ctx_get(), success=False, response=text)
+
     def multiple_eat(self, amount: int | float | str) -> Response:
         text = self.get_text(self._cname, amount=amount)
         return Response(ctx=self.ctx_get(), success=True, response=text)
@@ -225,6 +229,10 @@ class Stock(TBase):
         text = self.get_text(self._cname, amount=amount)
         return Response(ctx=self.ctx_get(), success=False, response=text)
 
+    def negative_amount(self, amount: int) -> Response:
+        text = self.get_text(self._cname, amount=amount)
+        return Response(ctx=self.ctx_get(), success=False, response=text)
+
     def deco_helper(self, *args, **kwargs) -> str:
         return self.get_text(self._cname)
 
@@ -285,7 +293,11 @@ class SlotMachine(TBase):
         self.prefix = "Cookie-SlotMachine"
         super().__init__(parent, __file__)
 
-    def invalid_amount(self, amount: str, amount_available: int) -> Response:
+    def negative_amount(self, amount: int) -> Response:
+        text = self.get_text(self._cname, amount=amount)
+        return Response(ctx=self.ctx_get(), success=False, response=text)
+
+    def not_enough_cookies(self, amount: int | float, amount_available: int) -> Response:
         text = self.get_text(self._cname, amount=amount, available=amount_available)
         return Response(ctx=self.ctx_get(), success=False, response=text)
 

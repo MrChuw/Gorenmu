@@ -11,6 +11,7 @@ Cookies-deco_description = Command used to manage cookies.
 ## Eat
 Cookie-Eat-not_eat = You didn't eat anything, wow!
 Cookie-Eat-negative_eat = To eat { $amount } cookies, you must first know how to reverse entropy.
+Cookie-Eat-not_enough_cookies = you can only eat { $amount } 🍪.
 Cookie-Eat-multiple_eat = you ate { $amount } cookies in one sitting. 🥠
 Cookie-Eat-eat = { $text }
 Cookie-Eat-random_line = lines_en.txt
@@ -81,6 +82,7 @@ Cookie-Gift-adm1_msg = Be careful with all, because you will transfer not only t
 Cookie-Stock-stock = you stocked { $amount } cookies 🍪, the next one comes out in 6h.
 Cookie-Stock-stock_not_daily = you stocked { $amount } cookies 🍪.
 Cookie-Stock-stock_not_enough_cookies = you can only stock { $amount } 🍪.
+Cookie-Stock-negative_amount = you can't stock { $amount } cookies. The minimum is 1 cookie.
 
 Cookie-Stock-deco_helper = Stock your daily cookie.
 Cookie-Stock-deco_usage = To use: { $prefix }cookie stock (all)
@@ -117,7 +119,8 @@ Cookie-Top-cmd_ex1_res = top 10 stocked: 🏆 @user_name: (10) 🥈 ...
 Cookie-Top-cmd_ex2_res = top 10 givers: 🏆 @user_name: (10) 🥈 ...
 
 ## SlotMachine
-Cookie-SlotMachine-invalid_amount = you are trying to bet { $amount } but you only have { $available } unredeemed cookies.
+Cookie-SlotMachine-negative_amount = You can't bet { $amount } cookies. The minimum bet is 1 cookie.
+Cookie-SlotMachine-not_enough_cookies = you are trying to bet { $amount } but you only have { $available } unredeemed cookies.
 Cookie-SlotMachine-cookie_win_suffix = and earned { $total } cookies. { $suffix }
 Cookie-SlotMachine-cookie_loss_suffix = and lost everything. { $suffix }
 Cookie-SlotMachine-accumulated_message = { $prefix } You have used { $amount } unredeemed cookie(s) { $suffix } { $emote }

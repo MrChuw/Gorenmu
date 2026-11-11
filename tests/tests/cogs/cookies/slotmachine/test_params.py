@@ -37,16 +37,31 @@ class Params:
         ),
     ]
 
-    invalid_amount: ClassVar[list] = [
+    negative_amount: ClassVar[list] = [
         pytest.param(
             "en",
-            " You used your last available cookie and lost everything. The next one is available in 6 hours. PoroSad",
+            "You can't bet -3 cookies. The minimum bet is 1 cookie.",
             marks=pytest.mark.en,
             id="en",
         ),
         pytest.param(
             "pt_BR",
-            " Você usou seu último cookie disponível e perdeu tudo. O próximo está disponível em 6 horas. PoroSad",
+            "Você não pode apostar -3 cookies. A aposta mínima é 1 cookie.",
+            marks=pytest.mark.pt_BR,
+            id="pt_BR",
+        ),
+    ]
+
+    not_enough_cookies: ClassVar[list] = [
+        pytest.param(
+            "en",
+            "you are trying to bet 10 but you only have 4 unredeemed cookies.",
+            marks=pytest.mark.en,
+            id="en",
+        ),
+        pytest.param(
+            "pt_BR",
+            "você está tentando apostar 10 mas só tem 4 cookies não resgatados.",
             marks=pytest.mark.pt_BR,
             id="pt_BR",
         ),
