@@ -55,7 +55,7 @@ class Context(TwitchioContext):
 
         if not ctx.bot.channels.is_online(ctx):
             return False
-        response_str = response if isinstance(response, str) else response.response_string
+        response_str = response if isinstance(response, str) else response.response
         response_str, user_handler = await self.bot.ContextHandler.handle_banwords(ctx, response_str)
 
         if handle == "echo":

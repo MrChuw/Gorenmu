@@ -455,6 +455,7 @@ class ReminderCmd(commands.CustomComponent):
             return None
 
         response_list: list[str] = []
+        self.translations.ctx_set(ctx)
         for remind in reminds:
             if remind.id in self.in_flight_reminders:
                 continue

@@ -11,7 +11,7 @@ import janus
 import twitchio
 
 from bot.exceptions import InvalidArgument
-from bot.ext import ChatMessage, Context, routine
+from bot.ext import ChatMessage, Context, Response, routine
 from bot.ext.commands import Group
 from bot.models import User as UserModel
 from bot.models.user_extras import BotsIgnore
@@ -19,7 +19,6 @@ from bot.utils import Check, MarkovProcessor, SemaphoreManager, SessionsCaches
 
 if TYPE_CHECKING:
     from bot.bot import Gorenmu
-    from bot.ext import Response
     from bot.utils import Config
 
 

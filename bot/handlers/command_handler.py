@@ -164,18 +164,18 @@ class CommandHandler:
         if isinstance(error, (CommandNotFound, CommandDisabledError)):
             return None
         if isinstance(error, DevRequiredError):
-            await ctx.simple_response(ctx, translations.Exceptions.dev_required(ctx).response_string)
+            await ctx.simple_response(ctx, translations.Exceptions.dev_required(ctx).response)
             self.bot.log.warning(error)
         if isinstance(error, OwnerRequiredError):
-            await ctx.simple_response(ctx, translations.Exceptions.owner_required(ctx).response_string)
+            await ctx.simple_response(ctx, translations.Exceptions.owner_required(ctx).response)
         if isinstance(error, CommandOnCooldown):
             format_string = translations.SupportTools.TimeTools.Humanize(ctx.user.get_lang()).naturaltime(
                 error.remaining, future=True
             )
             cooldown_str = translations.Exceptions.command_on_cooldown(format_string)
-            return await ctx.simple_response(ctx, cooldown_str.response_string)
+            return await ctx.simple_response(ctx, cooldown_str)
         if isinstance(error, NotImplementedError):
-            return await ctx.simple_response(ctx, translations.Exceptions.not_implemented(ctx).response_string)
+            return await ctx.simple_response(ctx, translations.Exceptions.not_implemented(ctx).response)
         if isinstance(error, InvalidArgument) and ctx.command:
             deco = translations.get_decorator(ctx=ctx)
             if not deco:
@@ -186,7 +186,7 @@ class CommandHandler:
             return None
         self.bot.log.error(error)
         return await ctx.simple_response(
-            ctx, translations.Exceptions.error_not_registered(self.bot.dev_user.display_name).response_string
+            ctx, translations.Exceptions.error_not_registered(self.bot.dev_user.display_name).response
         )
 
     async def wait_for(self, event: str, *, timeout: float | None = None, predicate=None, **kwargs) -> Any:
