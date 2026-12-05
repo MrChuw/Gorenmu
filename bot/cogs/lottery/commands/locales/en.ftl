@@ -57,3 +57,6 @@ Ticket-cmd_res = The ticket of 5 cookies, created 0 seconds ago, with the number
 # Admonitions
 Ticket-adm_ticket_title = Ticket
 Ticket-adm_ticket_msg = The ticket ID appears in the bet confirmation message; you can also list your bets with "check".
+
+# Weekly draw routine (no command context: the language comes from the winner)
+Routine-remind_message = You won {$gain} cookies in the lottery! The winning tickets were: {$ids}

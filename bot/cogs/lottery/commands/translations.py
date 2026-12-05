@@ -10,15 +10,17 @@ if TYPE_CHECKING:
 
     from .bet import BetCmd
     from .lottery import LotteryCmd
+    from .routine import LotteryRoutineCmd
 
 
 class Translations(TranslationBase):
-    def __init__(self, bot: Gorenmu, parent: BetCmd | LotteryCmd) -> None:
+    def __init__(self, bot: Gorenmu, parent: BetCmd | LotteryCmd | LotteryRoutineCmd) -> None:
         super().__init__(bot=bot, file=__file__, upper=parent)
         self.Lottery: Lottery = Lottery(self)
         self.Bet: Bet = Bet(self)
         self.Check: Check = Check(self)
         self.Ticket: Ticket = Ticket(self)
+        self.Routine: Routine = Routine(self)
 
 
 class Lottery(TBase):
@@ -232,5 +234,20 @@ class Ticket(TBase):
                 },
             ]
         )
+
+    # endregion
+
+
+class Routine(TBase):
+    """Winner reminder, built in the winner's language without a command context."""
+
+    def __init__(self, parent: Translations):
+        self.prefix = "Routine"
+        super().__init__(parent, __file__)
+
+    # region Routine messages.
+
+    def remind_message(self, gain: int, ids: str, lang: str) -> str:
+        return self.get_text_by_lang(lang, self._cname, gain=gain, ids=ids)
 
     # endregion

@@ -57,3 +57,6 @@ Ticket-cmd_res = O ticket no valor de 5 cookies, criado há 0 segundo, com os n�
 # Admonitions
 Ticket-adm_ticket_title = Ticket
 Ticket-adm_ticket_msg = O ID do ticket aparece na mensagem de confirmação da aposta; você também pode listar suas apostas com "check".
+
+# Rotina do sorteio semanal (sem contexto de comando: o idioma vem do ganhador)
+Routine-remind_message = Você ganhou {$gain} cookies na lotérica! Os tickets ganhadores foram: {$ids}
