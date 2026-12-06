@@ -1,5 +1,4 @@
 import asyncio
-import contextlib
 import datetime
 import logging
 import os
@@ -89,9 +88,9 @@ async def mock_bot():
 
     await bot.close()
     await bot.tests_sessions.close_all_sessions()
-    bot.MarkovTask.cancel()
-    with contextlib.suppress(asyncio.CancelledError):
-        await bot.MarkovTask
+    # bot.MarkovTask.cancel()
+    # with contextlib.suppress(asyncio.CancelledError):
+    #     await bot.MarkovTask
 
     from tortoise import Tortoise
 

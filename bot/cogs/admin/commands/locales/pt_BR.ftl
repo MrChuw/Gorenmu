@@ -29,3 +29,15 @@ Reload-cmd_ex2_args = emotes
 Reload-cmd_ex2_res = Emotes foram recarregadas com sucesso.
 Reload-cmd_ex3_args = translations
 Reload-cmd_ex3_res = TranslationManager foram recarregadas com sucesso.
+
+## CookieGive
+CookieGive-cookie_given = Foram dados { $quantidade } cookies para @{ $name } com sucesso.
+CookieGive-deco_helper = Dá cookies para um usuário (Apenas devs).
+CookieGive-deco_usage = Como usar: { $prefix }cookie_give (usuário) (quantidade)
+CookieGive-deco_description = Dá cookies para um usuário (Comando exclusivo para desenvolvedores).
+
+## Announce
+Announce-announce = O anúncio foi transmitido com sucesso para todos os canais conectados.
+Announce-deco_helper = Transmite um anúncio para todos os canais.
+Announce-deco_usage = Como usar: { $prefix }announce (all|canal) (mensagem)
+Announce-deco_description = Transmite um anúncio em todos os canais conectados (Comando exclusivo para desenvolvedores).

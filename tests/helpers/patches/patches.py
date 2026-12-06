@@ -102,6 +102,24 @@ class MockBuilder:
             self.builder.patches["fetch_user"].append(patch.object(self.bot, "fetch_user", mock_fetch))
             return self.builder
 
+        def create_partialuser(self, send_message_side_effects: dict[str, Any] | None = None) -> MockBuilder:
+            senders: dict[str, AsyncMock] = {}
+            side_effects = send_message_side_effects or {}
+
+            def create_partialuser(user_id, user_login=None):
+                partial = MagicMock()
+                sender = senders.setdefault(user_login, AsyncMock())
+                if user_login in side_effects:
+                    sender.side_effect = side_effects[user_login]
+                partial.send_message = sender
+                return partial
+
+            self.builder.patched.announce_senders = senders
+            self.builder.patches["create_partialuser"].append(
+                patch.object(self.bot, "create_partialuser", side_effect=create_partialuser)
+            )
+            return self.builder
+
         def fetch_chatters_color(self, return_value: str | None = "FF4500") -> MockBuilder:
             mock_color = MagicMock()
             mock_color.hex_clean = return_value

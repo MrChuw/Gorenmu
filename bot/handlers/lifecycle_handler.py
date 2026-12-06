@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-import contextlib
 import datetime
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
@@ -15,7 +14,7 @@ from bot.ext import ChatMessage, Context, Response, routine
 from bot.ext.commands import Group
 from bot.models import User as UserModel
 from bot.models.user_extras import BotsIgnore
-from bot.utils import Check, MarkovProcessor, SemaphoreManager, SessionsCaches
+from bot.utils import Check, SemaphoreManager, SessionsCaches
 
 if TYPE_CHECKING:
     from bot.bot import Gorenmu
@@ -36,9 +35,9 @@ class LifecycleHandler:
     async def setup_internal(self):
         bot_list = await BotsIgnore.filter(active=True).all()
         self.bot.bots_ids = [bot_id.user_id for bot_id in bot_list]
-        self.bot.MarkovProcessor = MarkovProcessor(self.bot)
         await self.bot.ChannelHandler.load_channels()
-        self.bot.MarkovTask = asyncio.create_task(self.bot.MarkovProcessor.markov_worker(), name="markov_worker")
+        # self.bot.MarkovProcessor = MarkovProcessor(self.bot)
+        # self.bot.MarkovTask = asyncio.create_task(self.bot.MarkovProcessor.markov_worker(), name="markov_worker")
         if not self.config.mock:
             await asyncio.create_task(self.bot.CommandHandler.load_cogs())
         ...
@@ -50,9 +49,9 @@ class LifecycleHandler:
         await self.SessionsCaches.close_all_sessions()
         await self.bot.memcache.close_all_caches()
         await self.bot.RoutineHandler.stop_routines_all()
-        self.bot.MarkovTask.cancel()
-        with contextlib.suppress(asyncio.CancelledError):
-            await self.bot.MarkovTask
+        # self.bot.MarkovTask.cancel()
+        # with contextlib.suppress(asyncio.CancelledError):
+        #     await self.bot.MarkovTask
         if not self.bot.mock:
             await super(type(self.bot), self.bot).close()
 
@@ -84,9 +83,9 @@ class LifecycleHandler:
             return None
 
         ctx.message.text = ctx.message.text.replace("\U000e0000", "")
-        if not ctx.command:
-            await self.bot.MarkovProcessor.put_markov_queue(ctx)
-            # await self.bot.MarkovProcessor.put_message(ctx.message.text)
+        # if not ctx.command:
+        # await self.bot.MarkovProcessor.put_markov_queue(ctx)
+        # await self.bot.MarkovProcessor.put_message(ctx.message.text)
 
         try:
             channel = self.bot.channels[payload.broadcaster.name]

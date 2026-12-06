@@ -17,6 +17,8 @@ class Translations(TranslationBase):
         self.Nada: Nada = Nada(self)
         self.Restart: Restart = Restart(self)
         self.Reload: Reload = Reload(self)
+        self.CookieGive: CookieGive = CookieGive(self)
+        self.Announce: Announce = Announce(self)
 
 
 class Nada(TBase):
@@ -107,3 +109,41 @@ class Reload(TBase):
                 {"args": self.get_text("cmd_ex3_args"), "response": self.get_text("cmd_ex3_res")},
             ]
         )
+
+
+class CookieGive(TBase):
+    def __init__(self, parent: Translations):
+        self.prefix = "CookieGive"
+        super().__init__(parent, __file__)
+
+    def cookie_given(self, name: str, quantidade: int, success: bool = True) -> Response:
+        text = self.get_text(self._cname, name=name, quantidade=quantidade)
+        return Response(ctx=self.ctx_get(), success=success, response=text)
+
+    def deco_helper(self, *args, **kwargs) -> str:
+        return self.get_text(self._cname)
+
+    def deco_usage(self, prefix: str | None = None, *args, **kwargs) -> str:
+        return self.get_text(self._cname, prefix=prefix)
+
+    def deco_description(self, *args, **kwargs) -> str:
+        return self.get_text(self._cname)
+
+
+class Announce(TBase):
+    def __init__(self, parent: Translations):
+        self.prefix = "Announce"
+        super().__init__(parent, __file__)
+
+    def announce(self, success: bool = True) -> Response:
+        text = self.get_text(self._cname)
+        return Response(ctx=self.ctx_get(), success=success, response=text)
+
+    def deco_helper(self, *args, **kwargs) -> str:
+        return self.get_text(self._cname)
+
+    def deco_usage(self, prefix: str | None = None, *args, **kwargs) -> str:
+        return self.get_text(self._cname, prefix=prefix)
+
+    def deco_description(self, *args, **kwargs) -> str:
+        return self.get_text(self._cname)

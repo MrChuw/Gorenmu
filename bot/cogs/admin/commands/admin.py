@@ -11,7 +11,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from bot.ext import Context, Response, commands
+from bot.models import Cookies
 from bot.utils import Role, SessionsCaches, StringTools
+from bot.utils.ratelimiter import RateLimiter
 from bot.utils.singleton import Singleton
 
 from .translations import Translations
@@ -27,6 +29,8 @@ class AdminSmallCmds(commands.CustomComponent):
         self.SessionsCaches: SessionsCaches = SessionsCaches(bot)
         self.StringTools: StringTools = StringTools()
         self._debugger_active = False
+        self.limiter = RateLimiter()
+        self.limiter.configure(bucket_path="irc:announce", max_calls=10, period=0.5)
 
     @commands.Component.guard()
     def is_dev(self, ctx: Context) -> bool:
@@ -54,45 +58,6 @@ class AdminSmallCmds(commands.CustomComponent):
         except Exception as e:
             self.bot.log.error(e)
             return self.translations.Exceptions.echo(f"Debugger command error: `{e}`")
-
-    # @commands.command(name="debugger")
-    # async def debugger(self, ctx: Context, options: str | None = None):
-    #     try:
-    #         import pydevd
-    #         from _pydevd_bundle.pydevd_constants import get_global_debugger
-    #         pydb = get_global_debugger()
-    #         if options and options.lower() == "off":
-    #             if pydb is None:
-    #                 return self.translations.Exceptions.echo("::: Debugger is already offline :::")
-    #             pydevd.stoptrace()
-    #             if hasattr(pydb, "has_plugin_line_breaks"):
-    #                 pydb.dispose_and_kill()
-    #             elif hasattr(pydb, "writer") and pydb.writer:
-    #                 pydb.writer.empty()
-    #             return self.translations.Exceptions.echo("::: Debugger has been turned off and detached :::")
-    #         if pydb is None:
-    #             # protocol="dap" é essencial para o VS Code entender o pydevd
-    #             pydevd.settrace(
-    #                 host="127.0.0.1",
-    #                 port=5678,
-    #                 protocol="dap",
-    #                 suspend=False,
-    #                 trace_only_current_thread=False,
-    #                 patch_multiprocessing=False,
-    #                 wait_for_ready_to_run=False,
-    #                 block_until_connected=False,
-    #             )
-    #             return self.translations.Exceptions.echo(
-    #                 "::: Debugger attached to VS Code on `127.0.0.1:5678` :::"
-    #             )
-    #         if pydevd._is_attached():
-    #             return self.translations.Exceptions.echo("::: Debugger is currently attached to `127.0.0.1:5678` :::")
-    #         return self.translations.Exceptions.echo(
-    #             "::: Debugger ready on `127.0.0.1:5678` :::"
-    #         )
-    #     except Exception as e:
-    #         self.bot.log.error(e)
-    #         return self.translations.Exceptions.echo(f"Debugger command error: `{e}`")
 
     @commands.command(name="nada", aliases=[])
     async def nada(self, ctx: Context, *, args: str = "") -> Response:  # NOQA
@@ -124,6 +89,41 @@ class AdminSmallCmds(commands.CustomComponent):
     #             print(e)
     #     markov = await self.bot.MarkovProcessor.generate(args, channel=channel)
     #     return self.translations.Exceptions.echo(ctx, markov)
+
+    @commands.command(name="cookie_give", aliases=[])
+    async def cookie_give(self, ctx: Context, name: str, quantidade: int) -> Response:
+        translations = self.translations.CookieGive
+        name = self.StringTools.str2name(name)
+        from bot.models import User as DBUser
+
+        user = await DBUser.get_or_none(name=name.lower())
+        if not user:
+            return self.translations.Exceptions.user_not_found_name(name)
+
+        cookie, _ = await Cookies.get_or_create(user=user)
+        await cookie.dev_give(quantidade)
+        return translations.cookie_given(name=name, quantidade=quantidade)
+
+    @commands.command(name="announce", aliases=[])
+    async def announce(self, ctx: Context, channel: str, *, content: str) -> Response:
+        translations = self.translations.Announce
+        if channel.lower() == "all":
+            targets = dict(ctx.bot.channels.all())
+        else:
+            target_channel = ctx.bot.channels.get_channel_by_name(channel)
+            if not target_channel:
+                return self.translations.Exceptions.channel_not_found(channel)
+            targets = {channel.lower(): target_channel}
+
+        for name, target in targets.items():
+            partial_user = ctx.bot.create_partialuser(user_id=target.user_id, user_login=name)
+            try:
+                async with self.limiter.throttle("irc:announce"):
+                    await partial_user.send_message(content, ctx.bot.bot_user)
+            except Exception as e:
+                ctx.bot.log.error(f"Announce failed on #{name}: {e}")
+
+        return translations.announce()
 
     @commands.command(name="restart", aliases=[])
     async def restart(self, ctx: Context) -> Response:  # NOQA
@@ -282,50 +282,3 @@ async def reload_component(bot_obj, attr_name: str, module_name: str, class_name
     except Exception as e:
         bot_obj.log.error(f"Error reloading {attr_name}: {e}")
         raise
-
-
-#
-# async def fetch_message_logs(ctx: Context):
-#     connection_config = {
-#         "host": "127.0.0.1",
-#         "port": 12398,
-#         "user": ctx.bot.config.DatabaseConfig.login,
-#         "password": ctx.bot.config.DatabaseConfig.password,
-#         "database": ctx.bot.config.DatabaseConfig.database_uri,
-#     }
-#     conn = await asyncmy.connect(**connection_config)  # NOQA
-#     try:
-#         async with conn.cursor(DictCursor) as cursor:
-#             query = """
-#                 SELECT
-#                     m.id AS m_id, m.content, m.type, m.created_at, m.channel_id, m.user_id,
-#                     u.id AS u_id, u.name AS u_name,
-#                     c.id AS c_id
-#                 FROM mensage_logs m
-#                 INNER JOIN user u ON m.user_id = u.id
-#                 LEFT JOIN channel c ON m.channel_id = c.id
-#                 ORDER BY m.id DESC
-#                 LIMIT 100000;
-#                 """
-#
-#             await cursor.execute(query)
-#             results = await cursor.fetchall()
-#
-#             rows = []
-#             for r in results:
-#                 user_obj = User(id=r["u_id"], name=r["u_name"])
-#                 channel_obj = Channel(id=r["c_id"]) if r["c_id"] else None
-#                 msg_obj = MessageLog(
-#                     id=r["m_id"],
-#                     content=r["content"],
-#                     type=r["type"],
-#                     created_at=r["created_at"],
-#                     channel_id=r["channel_id"],
-#                     user_id=r["user_id"],
-#                 )
-#                 rows.append({"message_row": msg_obj, "user": user_obj, "channel": channel_obj})
-#             return rows
-#
-#     finally:
-#         await conn.ensure_closed()
-#
