@@ -1,6 +1,7 @@
 import logging
 
 import pytest
+import pytest_asyncio
 
 from bot.cogs.lottery.commands.bet import BetCmd
 from bot.cogs.lottery.data import tools
@@ -9,6 +10,11 @@ from bot.models import Cookies, Lottery, LotteryBank
 from bot.utils import Check
 from tests.helpers.mock_classes import MockContext
 from tests.tests.cogs.lottery.bet.test_params import Params
+
+
+@pytest_asyncio.fixture
+async def interact(mock_bot):
+    return BetCmd(bot=mock_bot)
 
 
 @pytest.mark.asyncio

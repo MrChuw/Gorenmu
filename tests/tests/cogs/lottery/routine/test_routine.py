@@ -1,6 +1,7 @@
 import datetime
 
 import pytest
+import pytest_asyncio
 
 from bot.cogs.lottery.commands.routine import LotteryRoutineCmd, draw_results
 from bot.ext.routines import Day
@@ -9,6 +10,11 @@ from tests.helpers.mock_classes import MockContext
 from tests.tests.cogs.lottery.routine.test_params import Params
 
 DRAWN = [1, 2, 3, 4, 5, 6]
+
+
+@pytest_asyncio.fixture
+async def interact(mock_bot):
+    return LotteryRoutineCmd(bot=mock_bot)
 
 
 @pytest.mark.asyncio
