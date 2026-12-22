@@ -43,9 +43,15 @@ async def suppress_twitchio_websockets():
     async def mock_close(self, **options):
         pass
 
+    async def mock_close_sockets(self):
+        # AutoClient.close overrides Client.close in the MRO and calls this first;
+        # with no conduit sockets it does asyncio.wait([]) and logs a noisy warning.
+        pass
+
     with (
         patch.object(twitchio.client.Client, "__init__", mock_init),
         patch.object(twitchio.client.Client, "close", mock_close),
+        patch.object(twitchio.client.AutoClient, "_close_sockets", mock_close_sockets),
     ):
         yield
 
