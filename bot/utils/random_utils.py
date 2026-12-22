@@ -311,6 +311,7 @@ class RandomUtils:
         bot: Gorenmu,
     ) -> T:
         if bot.mock:
+            coro.close()
             return picker(fallback) if isinstance(fallback, Sequence) else fallback
 
         with suppress(Exception):
