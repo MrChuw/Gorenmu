@@ -164,7 +164,7 @@ def _key_saturation(p: RGBA_Array) -> npt.NDArray[np.float64]:
     cmax = rgb.max(axis=1)
     cmin = rgb.min(axis=1)
     delta = cmax - cmin
-    s = np.where(cmax != 0, delta / cmax, 0.0)
+    s = np.divide(delta, cmax, out=np.zeros_like(delta), where=cmax != 0)
     return s
 
 
@@ -465,7 +465,7 @@ async def sorting(
             else:  # vertical
                 out = _sort_cols(arr, mask, key_fn)
 
-        result.append(Image.fromarray(out, "RGBA"))
+        result.append(Image.fromarray(out).convert("RGBA"))
 
     return result
 
