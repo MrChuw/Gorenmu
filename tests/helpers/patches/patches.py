@@ -4,7 +4,6 @@ import asyncio
 import datetime
 import types
 from collections import defaultdict
-from contextlib import AsyncExitStack
 from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, MagicMock, PropertyMock, patch
 
@@ -33,7 +32,9 @@ class MockBuilder:
     def __init__(self, mock_context):
         self.patches = defaultdict(list)
         self.mock_context = mock_context
-        self._stack: AsyncExitStack | None = None
+        # id(patcher) -> [patcher, started mock, refcount]; keeps nested
+        # `async with` blocks on the same builder from double-starting patchers.
+        self._active: dict[int, list[Any]] = {}
         self.patched = types.SimpleNamespace()
         self.Color: MockBuilder._Color = self._Color(self)
         self.Bot: MockBuilder._Bot = self._Bot(self)
@@ -447,15 +448,24 @@ class MockBuilder:
                 return self.builder
 
     async def __aenter__(self):
-        self._stack = AsyncExitStack()  # NOQA
         for name, patch_list in self.patches.items():
             mocks = []
             for patcher in patch_list:
-                mock_obj = self._stack.enter_context(patcher)
-                mocks.append(mock_obj)
+                entry = self._active.get(id(patcher))
+                if entry is None:
+                    entry = self._active[id(patcher)] = [patcher, patcher.start(), 0]
+                entry[2] += 1
+                mocks.append(entry[1])
             setattr(self.patched, name, mocks[0] if len(mocks) == 1 else mocks)
         return self
 
     async def __aexit__(self, exc_type, exc_val, exc_tb):
-        if self._stack:
-            await self._stack.aclose()
+        for patch_list in reversed(list(self.patches.values())):
+            for patcher in reversed(patch_list):
+                entry = self._active.get(id(patcher))
+                if entry is None:
+                    continue
+                entry[2] -= 1
+                if entry[2] == 0:
+                    del self._active[id(patcher)]
+                    entry[0].stop()
